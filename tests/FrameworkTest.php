@@ -11,7 +11,7 @@ use PHPUnit\Framework\AssertionFailedError;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Trysac\LaravelRouteContractTests\AssertsContract;
 use Trysac\LaravelRouteContractTests\Contract;
-use Trysac\LaravelRouteContractTests\Tests\Fixtures\UserController;
+use Trysac\LaravelRouteContractTests\Tests\Support\UserController;
 
 /**
  * Integration tests with the real Laravel framework.

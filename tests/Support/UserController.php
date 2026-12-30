@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Trysac\LaravelRouteContractTests\Tests\Fixtures;
+namespace Trysac\LaravelRouteContractTests\Tests\Support;
 
 use Illuminate\Http\JsonResponse;
 

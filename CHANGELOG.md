@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Initial implementation of Laravel route and response contract checks.
 - Initial project structure from the factory utility template.

@@ -1,31 +1,24 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`trysac/u632-laravel-route-contract-tests` is a small, dependency-free PHP library: Checks that Laravel routes and JSON responses match an OpenAPI contract, and lists routes that the contract does not describe
+The library provides three cooperating parts:
+- `Contract` loads and queries an OpenAPI JSON contract.
+- `RouteContract` compares Laravel route table against the contract.
+- `AssertsContract` is a PHPUnit trait that validates an HTTP response (status and JSON body) against the contract.
 
-## Shape
+## Contract parsing
 
-```text
-caller code --> namespace Trysac\LaravelRouteContractTests (src/, PSR-4)
-                    |
-                    +-- final classes with static, pure functions; no I/O, no global mutable state
-                    +-- @internal helpers (optional)
-```
+`Contract::fromFile` reads a JSON file and decodes it with strict error handling. Invalid JSON throws `ContractException` with the message `invalid JSON`.
 
-- **Public API**: every public class, method, constant and property under `src/` that is not
-  marked `@internal`. Internal helpers may change without a major version.
-- **Errors**: invalid input throws an `\InvalidArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`. The library never echoes, exits or changes
-  global state (ini settings, error handlers, the locale).
-- **Side effects**: none. If a feature needs I/O, accept a stream resource, a string or a small
-  interface instead of opening resources, and record the choice in an ADR.
+## Route comparison
 
-## Quality contract
+`RouteContract::compare` normalizes URI paths by replacing `{parameter}` placeholders with `{}` so parameter names are ignored. Routes and entries that match an exclusion pattern (by default `_debug` and `_debug/*`) are left out. A route with an optional last parameter counts for the path with and without it. A `HEAD` route (or contract entry) is ignored when a `GET` route exists for the same normalized URI.
 
-`scripts/check.php` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+## Response validation
 
-## Decisions
+`AssertsContract` obtains the operation for the given method and normalized URI, selects the response entry (exact status, range such as `4XX`, or `default`), extracts the JSON schema from the `application/json` content type, and validates the response body using `JsonSchemaValidator`.
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+## JSON Schema subset
+
+The validator supports the keywords listed in the README. `Contract::dereference` follows local references in path items, responses and schemas; remote, unresolved and circular ones throw `ContractException`. Unknown keywords are collected as warnings and not silently ignored. Recursive references are handled with a maximum depth to prevent infinite loops.

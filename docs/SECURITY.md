@@ -1,27 +1,19 @@
-# Security notes
+# Security
 
-## Threat model
+## Defended
 
-`trysac/u632-laravel-route-contract-tests` is a pure library without I/O. The main risks are:
+- No network calls are made. A `$ref` that does not start with `#/` throws `ContractException` with `remote reference "..." is not allowed`.
+- Local `$ref` values are resolved only inside the contract.
+- Validation recursion is limited to depth 100. Deeper input returns `<path>: maximum validation depth exceeded` instead of recursing further.
+- Contract files that are not readable, contain invalid JSON, or have a non-object root throw `ContractException`. Invalid JSON messages contain `invalid JSON`.
+- Unknown JSON Schema keywords are collected as warnings (`Unknown contract keyword: <keyword>`) rather than being silently ignored.
+- Route comparison leaves out only the URIs that match the exclusion patterns, by default `_debug` and `_debug/*`.
 
-- **Supply chain**: a compromised Composer package, plugin or CI action. Mitigation: standard
-  library only, every package pinned by the committed `composer.lock`, Composer plugins disabled
-  (`allow-plugins: false`), `composer audit` (Packagist security advisories) and OSV-Scanner over
-  `composer.lock` in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` and `auth.json` files are never committed.
-- **Insecure code**: code evaluation, command injection, object injection through
-  `unserialize()`, disabled TLS verification. Mitigation: PHPStan at level max with the strict
-  rules, `declare(strict_types=1)` everywhere, and the factory's Semgrep rules
-  (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never `unserialize()` untrusted data; never build a shell
-  command line from data.
+## Not defended
 
-## Publishing
-
-Releases are git tags; publishing on Packagist needs an account linked to this repository, whose
-credentials are never stored in the repository.
-
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- The library reads the contract path it is given, directly or through `route-contract-tests.contract_path`; it does not restrict that path to the project directory.
+- Contract files and response bodies have no size limit in this library. Response bodies are read in full, and JSON decoding uses PHP's default depth of 512.
+- No authentication, authorization, request validation, or signature checking is performed.
+- Assertion messages are not redacted. They can include JSON paths, expected and actual types, values in `enum` mismatches, and reference strings. Do not place secrets in contract files or in response bodies that are validated by failing assertions.
+- YAML contracts are not parsed; only JSON is supported.
+- No network access is attempted or allowed for references.

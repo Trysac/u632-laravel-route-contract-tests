@@ -1,0 +1,16 @@
+# laravel-route-contract-tests
+
+> Checks that Laravel routes and JSON responses match an OpenAPI contract, and lists routes that the contract does not describe Composer package `trysac/u632-laravel-route-contract-tests`, namespace `Trysac\LaravelRouteContractTests`, MIT
+> licensed, PHP >= 8.4, standard library only.
+
+## Docs
+
+- [README](README.md): problem, install, usage example
+- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
+- [Testing](docs/TESTING.md): how to run and extend the tests
+
+## Optional
+
+- [Stack](docs/STACK.md): tools used and discarded
+- [Changelog](CHANGELOG.md): release history
